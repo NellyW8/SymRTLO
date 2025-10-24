@@ -1,0 +1,25 @@
+[{
+    "name": "FSM State Reduction",
+    "category": "sequential/fsm",
+    "objective_improvement": "area",
+    "pattern": {
+        "type": "fsm_state_reduction",
+        "description": "Identify and merge equivalent states in FSM"
+    },
+    "rewrite": {
+        "type": "merge_states",
+        "description": "Merge equivalent states to reduce state bits"
+    }
+}, {
+    "name": "Common Subexpression Elimination",
+    "category": "combinational/dataflow",
+    "objective_improvement": "area",
+    "pattern": {
+        "type": "repeated_expression",
+        "description": "Find repeated expressions in combinational logic"
+    },
+    "rewrite": {
+        "type": "extract_common",
+        "description": "Extract common subexpressions to reduce redundancy"
+    }
+}]

@@ -1,0 +1,145 @@
+[
+  [
+    {
+      "isTemplate": true,
+      "name": "FlatteningOptimizer",
+      "pattern": {
+        "description": "Identifies expressions within module definitions that can be optimized using algebraic transformations."
+      },
+      "rewrite": {
+        "description": "Transforms expressions by applying algebraic simplifications and distribution to reduce critical path and optimize the expression."
+      },
+      "category": "dataflow",
+      "objective_improvement": "area,delay",
+      "template_guidance": "The rule is implemented by first simplifying expressions using algebraic identities, such as removing additions with zero or multiplications with one. Then, it applies distribution to expressions when beneficial, specifically when both operands of a multiplication are additions, to potentially reduce the critical path."
+    }
+  ],
+  [
+    {
+      "isTemplate": true,
+      "name": "CommonSubexpressionTemplate",
+      "pattern": {
+        "description": "Identifies common subexpressions within a Verilog module that are used multiple times."
+      },
+      "rewrite": {
+        "description": "Transforms the code by creating temporary variables for common subexpressions and replacing occurrences with these variables to reduce redundant calculations."
+      },
+      "category": "dataflow",
+      "objective_improvement": "area,power",
+      "template_guidance": "The template collects all expressions in a module, calculates their complexity, and identifies those used multiple times. It then creates temporary variables for these expressions, assigns the expression to the temporary variable, and replaces all occurrences of the expression with the temporary variable. This reduces the number of redundant calculations, optimizing the area and power usage.",
+      "function_name": "CommonSubexpressionTemplate"
+    }
+  ],
+  [
+    {
+      "isTemplate": true,
+      "name": "ExpressionOptimizer",
+      "pattern": {
+        "description": "Identifies expressions within module definitions that can be optimized through algebraic transformations and constant folding."
+      },
+      "rewrite": {
+        "description": "Transforms the code by applying constant folding to evaluate constant expressions and algebraic simplifications to reduce expressions using identities like x + 0 = x, x * 1 = x, and x * 0 = 0."
+      },
+      "category": "dataflow",
+      "objective_improvement": "area,power,delay",
+      "template_guidance": "The rule is implemented by traversing the AST of a Verilog module, identifying assignment statements, and applying constant folding and algebraic simplifications to the right-hand side expressions. This reduces the complexity and size of the expressions, potentially improving the area, power, and delay metrics of the hardware design.",
+      "function_name": "ExpressionOptimizer"
+    }
+  ],
+  [
+    {
+      "isTemplate": true,
+      "name": "CriticalPathTemplate",
+      "pattern": {
+        "description": "Identifies additive expressions within non-blocking assignments inside always blocks in a Verilog module."
+      },
+      "rewrite": {
+        "description": "Transforms the identified additive expressions by grouping terms into threes, creating intermediate registers for these groups, and replacing the original expression with a final addition of these intermediate results."
+      },
+      "category": "dataflow",
+      "objective_improvement": "area,delay",
+      "template_guidance": "The rule is implemented by first collecting all additive expressions in non-blocking assignments. If an expression has more than two terms, it groups them in threes, creates temporary registers for each group, and replaces the original expression with a sum of these temporary registers. This reduces the critical path length by breaking down complex additions into smaller parts.",
+      "function_name": "CriticalPathTemplate"
+    }
+  ],
+  [
+    {
+      "isTemplate": true,
+      "name": "TempVarEliminator",
+      "pattern": {
+        "description": "Identifies temporary variables in a Verilog module that are either unused or used only once and are not registers."
+      },
+      "rewrite": {
+        "description": "Eliminates identified temporary variables by substituting their expressions directly into the places where they are used, and removes unused assignments."
+      },
+      "category": "dataflow",
+      "objective_improvement": "area",
+      "template_guidance": "The rule is implemented by first collecting information about all variables, counting their uses, and then iteratively eliminating variables that can be substituted or are unused. The process involves substituting expressions in assignments and always blocks, and cleaning up unnecessary statements.",
+      "function_name": "TempVarEliminator"
+    }
+  ],
+  [
+    {
+      "isTemplate": true,
+      "name": "DeadVariableEliminator",
+      "pattern": {
+        "description": "Identifies variables in a Verilog module that are never used or only used in direct assignments that can be optimized away."
+      },
+      "rewrite": {
+        "description": "Eliminates dead variables by removing their assignments and declarations. For variables used only in direct assignments, it substitutes the variable with its expression directly in the assignment."
+      },
+      "category": "dataflow",
+      "objective_improvement": "area",
+      "template_guidance": "The template iteratively analyzes the module to collect variable usage information, identifies dead variables, and eliminates them by updating the AST. It handles direct assignments by substituting the variable with its expression if the variable is used only once.",
+      "function_name": "DeadVariableEliminator"
+    }
+  ],
+  [
+    {
+      "isTemplate": true,
+      "name": "multiply_by_constant",
+      "pattern": {
+        "description": "Identifies multiplications by constants 4, 5, or 9 in Verilog code."
+      },
+      "rewrite": {
+        "description": "Transforms multiplications by constants 4, 5, or 9 into equivalent shift and add operations."
+      },
+      "category": "dataflow",
+      "objective_improvement": "area,delay",
+      "template_guidance": "The template replaces multiplications by constants with more efficient shift and add operations to reduce area and potentially improve delay.",
+      "function_name": "multiply_by_constant"
+    }
+  ],
+  [
+    {
+      "isTemplate": true,
+      "name": "loop_fusion",
+      "pattern": {
+        "description": "Identifies consecutive for loops within always blocks in a module definition that have matching iteration bounds and no dependencies."
+      },
+      "rewrite": {
+        "description": "Transforms the code by fusing consecutive for loops into a single loop with a combined body if they have matching bounds and no dependencies."
+      },
+      "category": "control flow",
+      "objective_improvement": "area",
+      "template_guidance": "The rule is implemented by checking module definitions for always blocks containing consecutive for loops. If loops have matching bounds and no dependencies, they are fused into a single loop with a combined body.",
+      "function_name": "loop_fusion"
+    }
+  ],
+  [
+    {
+      "isTemplate": true,
+      "name": "ConstantFolding",
+      "pattern": {
+        "description": "Identifies arithmetic operations involving constants, specifically multiplication and addition, where both operands are integer constants or one operand is zero."
+      },
+      "rewrite": {
+        "description": "Transforms the code by evaluating constant arithmetic operations at compile time, replacing them with their computed result. Specifically, replaces operations with zero with zero and computes the result of constant multiplications and additions."
+      },
+      "category": "dataflow",
+      "objective_improvement": "area,power",
+      "template_guidance": "The rule is implemented by checking if the node is a multiplication or addition operation with constant operands. If applicable, it evaluates the operation and replaces it with the result, or simplifies operations involving zero.",
+      "function_name": "ConstantFolding"
+    }
+  ]
+]
